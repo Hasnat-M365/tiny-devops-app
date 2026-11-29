@@ -7,4 +7,4 @@ def test_homepage():
     response = client.get("/")
 
     assert response.status_code == 200
-    assert b"Hello from Hasnat's DevOps App - Version 2!" in response.data
+    assert b"Hello from Hasnat's DevOps App - Version 3!" in response.data
