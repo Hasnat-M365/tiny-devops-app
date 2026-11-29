@@ -24,5 +24,8 @@ jobs:
       - name: Check Python syntax
         run: python -m py_compile app.py
 
+      - name: Run automated tests
+        run: pytest -v
+
       - name: Build Docker image
         run: docker build -t tiny-devops-app .
