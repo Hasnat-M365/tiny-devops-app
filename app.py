@@ -6,8 +6,7 @@ import sys
 import time
 
 from flask import Flask, Response, jsonify, request
-from prometheus_client import Counter, Histogram, generate_latest, CONTENT_TYPE_LATEST
-
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 
 APP_VERSION = os.getenv("APP_VERSION", "1.0.0")
 PORT = int(os.getenv("PORT", "8080"))

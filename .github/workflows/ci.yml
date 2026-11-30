@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
 
 jobs:
   build-and-test:
@@ -19,13 +22,15 @@ jobs:
           python-version: "3.14"
 
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: |
+          pip install -r requirements.txt
+          pip install ruff
 
-      - name: Check Python syntax
-        run: python -m py_compile app.py
+      - name: Lint Python code
+        run: ruff check .
 
-      - name: Run automated tests
-        run: pytest -v
+      - name: Run tests with coverage
+        run: pytest --cov=app --cov-report=term-missing --cov-fail-under=80
 
       - name: Build Docker image
         run: docker build -t tiny-devops-app .
