@@ -32,5 +32,20 @@ jobs:
       - name: Run tests with coverage
         run: pytest --cov=app --cov-report=term-missing --cov-fail-under=80
 
+      - name: Lint Dockerfile
+        uses: hadolint/hadolint-action@v3.1.0
+        with:
+          dockerfile: Dockerfile
+          failure-threshold: warning
+
       - name: Build Docker image
         run: docker build -t tiny-devops-app .
+
+      - name: Scan Docker image with Trivy
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: tiny-devops-app
+          format: table
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
