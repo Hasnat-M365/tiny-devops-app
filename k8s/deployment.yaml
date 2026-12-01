@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: tiny-devops-app
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: tiny-devops-app
+
+  template:
+    metadata:
+      labels:
+        app: tiny-devops-app
+
+    spec:
+      containers:
+        - name: tiny-devops-app
+          image: ghcr.io/hasnat-m365/tiny-devops-app:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
