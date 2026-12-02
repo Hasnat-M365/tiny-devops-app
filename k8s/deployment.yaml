@@ -5,7 +5,13 @@ metadata:
   name: tiny-devops-app
 
 spec:
-  replicas: 1
+  replicas: 2
+
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
 
   selector:
     matchLabels:
@@ -17,9 +23,50 @@ spec:
         app: tiny-devops-app
 
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 100
+        runAsGroup: 101
+
       containers:
         - name: tiny-devops-app
           image: ghcr.io/hasnat-m365/tiny-devops-app:1.0.0
           imagePullPolicy: IfNotPresent
+
+          envFrom:
+            - configMapRef:
+                name: tiny-devops-app-config
+            - secretRef:
+                name: tiny-devops-app-secret
+
           ports:
             - containerPort: 8080
+
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 5
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "64Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
