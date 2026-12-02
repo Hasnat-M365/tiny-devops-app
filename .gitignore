@@ -6,3 +6,5 @@ htmlcov/
 .env
 .venv/
 venv/
+# Runtime health-monitoring logs
+health_log.txt*
