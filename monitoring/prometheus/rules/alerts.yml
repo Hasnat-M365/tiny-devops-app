@@ -1,0 +1,57 @@
+groups:
+  - name: devops-assessment-alerts
+    rules:
+
+      - alert: ApplicationDown
+        expr: up{job="app"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Application is down"
+          description: "Prometheus cannot scrape the Flask application for at least 1 minute."
+
+      - alert: HighErrorRate
+        expr: |
+          (
+            sum(rate(app_errors_total[5m]))
+            /
+            clamp_min(sum(rate(app_requests_total[5m])), 0.001)
+          ) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High application error rate"
+          description: "More than 5% of application requests are failing."
+
+      - alert: HighDiskUsage
+        expr: |
+          100 * (
+            1 -
+            node_filesystem_avail_bytes{fstype!~"tmpfs|overlay"}
+            /
+            node_filesystem_size_bytes{fstype!~"tmpfs|overlay"}
+          ) > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High disk usage"
+          description: "A filesystem has exceeded 80% disk usage."
+
+      - alert: HighContainerMemory
+        expr: |
+          (
+            container_memory_working_set_bytes{name!=""}
+            /
+            container_spec_memory_limit_bytes{name!=""}
+          ) > 0.90
+          and
+          container_spec_memory_limit_bytes{name!=""} > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High container memory usage"
+          description: "A container is using more than 90% of its configured memory limit."
